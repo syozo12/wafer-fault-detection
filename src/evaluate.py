@@ -125,6 +125,7 @@ def plot_pr_curves(
     experiment_id: str,
     *,
     figures_dir: str | Path = "results/figures",
+    output_name: str | None = None,
 ) -> Path:
     """Plot precision-recall curves from saved run JSONL, with fail-rate baselines."""
     source = resolve_path(curve_jsonl)
@@ -133,6 +134,8 @@ def plot_pr_curves(
     figure, axis = plt.subplots(figsize=(7, 5))
     plotted = 0
     baseline_splits: set[str] = set()
+    curve_labels: set[tuple[str, str]] = set()
+    records: list[dict[str, Any]] = []
     with source.open(encoding="utf-8") as stream:
         for line in stream:
             if not line.strip():
@@ -140,12 +143,23 @@ def plot_pr_curves(
             record = json.loads(line)
             if record.get("experiment") != experiment_id:
                 continue
+            records.append(record)
             precision = record.get("precision_curve")
             recall = record.get("recall_curve")
             if precision is None or recall is None:
                 continue
-            axis.plot(recall, precision, alpha=0.65, label=f"{record['model']} {record['split']}")
             split_name = str(record["split"])
+            model_name = str(record["model"])
+            curve_key = (model_name, split_name)
+            label = f"{model_name} ({split_name})" if curve_key not in curve_labels else None
+            curve_labels.add(curve_key)
+            axis.plot(
+                recall,
+                precision,
+                alpha=0.85 if split_name == "validation" else 0.25,
+                linewidth=1.5 if split_name == "validation" else 0.8,
+                label=label,
+            )
             if split_name not in baseline_splits:
                 axis.axhline(
                     record["fail_rate"],
@@ -159,16 +173,27 @@ def plot_pr_curves(
     if not plotted:
         plt.close(figure)
         raise ValueError(f"No saved PR curves found for experiment {experiment_id}.")
+    split_names = sorted({str(record["split"]) for record in records})
+    seeds = sorted({int(record["seed"]) for record in records})
+    cv_folds = {
+        int(record["fold"])
+        for record in records
+        if record["split"] == "train_cv" and str(record["fold"]).isdigit()
+    }
+    fold_text = f"{len(cv_folds)}-fold CV" if cv_folds else "CV fold count unavailable"
     axis.set(
         xlabel="Fail recall",
         ylabel="Precision",
-        title=f"{experiment_id}: precision-recall curves",
+        title=(
+            f"{experiment_id}: PR curves | splits={', '.join(split_names)} | "
+            f"seeds={', '.join(map(str, seeds))} | {fold_text}"
+        ),
         xlim=(0, 1),
         ylim=(0, 1),
     )
     axis.legend(fontsize="small")
     figure.tight_layout()
-    destination = output_dir / f"{experiment_id}_pr_curves.png"
+    destination = output_dir / (output_name or f"{experiment_id}_pr_curves.png")
     if destination.exists():
         plt.close(figure)
         raise FileExistsError(f"Refusing to overwrite figure: {destination}")

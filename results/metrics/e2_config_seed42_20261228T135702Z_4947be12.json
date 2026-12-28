@@ -1,0 +1,302 @@
+{
+  "experiment": "E2 - Imputation and Imbalance",
+  "created_at": "2026-12-28T13:57:02.829026+00:00",
+  "git_commit": "69d28301fcb820893dea5d5145ed1456c34a8c0c",
+  "seed": 42,
+  "cv_folds": 5,
+  "fixed_threshold": 0.5,
+  "validation_tuned_target_recall": 0.8,
+  "models": [
+    "random_forest",
+    "lightgbm",
+    "logistic_regression",
+    "svm_rbf"
+  ],
+  "conditions": [
+    {
+      "imputation": "median",
+      "imbalance_strategy": "none",
+      "models": {
+        "random_forest": {
+          "class": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 400,
+            "max_features": "sqrt",
+            "class_weight": null,
+            "n_jobs": -1
+          }
+        },
+        "lightgbm": {
+          "class": "LGBMClassifier",
+          "params": {
+            "n_estimators": 400,
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "class_weight": null,
+            "verbosity": -1,
+            "n_jobs": -1
+          }
+        },
+        "logistic_regression": {
+          "class": "LogisticRegression",
+          "params": {
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "class_weight": null,
+            "max_iter": 2000
+          }
+        },
+        "svm_rbf": {
+          "class": "SVC",
+          "params": {
+            "kernel": "rbf",
+            "probability": true,
+            "class_weight": null,
+            "C": 1.0,
+            "gamma": "scale"
+          }
+        }
+      }
+    },
+    {
+      "imputation": "median",
+      "imbalance_strategy": "class_weight",
+      "models": {
+        "random_forest": {
+          "class": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 400,
+            "max_features": "sqrt",
+            "class_weight": "balanced",
+            "n_jobs": -1
+          }
+        },
+        "lightgbm": {
+          "class": "LGBMClassifier",
+          "params": {
+            "n_estimators": 400,
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "class_weight": "balanced",
+            "verbosity": -1,
+            "n_jobs": -1
+          }
+        },
+        "logistic_regression": {
+          "class": "LogisticRegression",
+          "params": {
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "class_weight": "balanced",
+            "max_iter": 2000
+          }
+        },
+        "svm_rbf": {
+          "class": "SVC",
+          "params": {
+            "kernel": "rbf",
+            "probability": true,
+            "class_weight": "balanced",
+            "C": 1.0,
+            "gamma": "scale"
+          }
+        }
+      }
+    },
+    {
+      "imputation": "median",
+      "imbalance_strategy": "smote",
+      "models": {
+        "random_forest": {
+          "class": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 400,
+            "max_features": "sqrt",
+            "class_weight": null,
+            "n_jobs": -1
+          }
+        },
+        "lightgbm": {
+          "class": "LGBMClassifier",
+          "params": {
+            "n_estimators": 400,
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "class_weight": null,
+            "verbosity": -1,
+            "n_jobs": -1
+          }
+        },
+        "logistic_regression": {
+          "class": "LogisticRegression",
+          "params": {
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "class_weight": null,
+            "max_iter": 2000
+          }
+        },
+        "svm_rbf": {
+          "class": "SVC",
+          "params": {
+            "kernel": "rbf",
+            "probability": true,
+            "class_weight": null,
+            "C": 1.0,
+            "gamma": "scale"
+          }
+        }
+      }
+    },
+    {
+      "imputation": "knn",
+      "imbalance_strategy": "none",
+      "models": {
+        "random_forest": {
+          "class": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 400,
+            "max_features": "sqrt",
+            "class_weight": null,
+            "n_jobs": -1
+          }
+        },
+        "lightgbm": {
+          "class": "LGBMClassifier",
+          "params": {
+            "n_estimators": 400,
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "class_weight": null,
+            "verbosity": -1,
+            "n_jobs": -1
+          }
+        },
+        "logistic_regression": {
+          "class": "LogisticRegression",
+          "params": {
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "class_weight": null,
+            "max_iter": 2000
+          }
+        },
+        "svm_rbf": {
+          "class": "SVC",
+          "params": {
+            "kernel": "rbf",
+            "probability": true,
+            "class_weight": null,
+            "C": 1.0,
+            "gamma": "scale"
+          }
+        }
+      }
+    },
+    {
+      "imputation": "knn",
+      "imbalance_strategy": "class_weight",
+      "models": {
+        "random_forest": {
+          "class": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 400,
+            "max_features": "sqrt",
+            "class_weight": "balanced",
+            "n_jobs": -1
+          }
+        },
+        "lightgbm": {
+          "class": "LGBMClassifier",
+          "params": {
+            "n_estimators": 400,
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "class_weight": "balanced",
+            "verbosity": -1,
+            "n_jobs": -1
+          }
+        },
+        "logistic_regression": {
+          "class": "LogisticRegression",
+          "params": {
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "class_weight": "balanced",
+            "max_iter": 2000
+          }
+        },
+        "svm_rbf": {
+          "class": "SVC",
+          "params": {
+            "kernel": "rbf",
+            "probability": true,
+            "class_weight": "balanced",
+            "C": 1.0,
+            "gamma": "scale"
+          }
+        }
+      }
+    },
+    {
+      "imputation": "knn",
+      "imbalance_strategy": "smote",
+      "models": {
+        "random_forest": {
+          "class": "RandomForestClassifier",
+          "params": {
+            "n_estimators": 400,
+            "max_features": "sqrt",
+            "class_weight": null,
+            "n_jobs": -1
+          }
+        },
+        "lightgbm": {
+          "class": "LGBMClassifier",
+          "params": {
+            "n_estimators": 400,
+            "num_leaves": 31,
+            "learning_rate": 0.05,
+            "class_weight": null,
+            "verbosity": -1,
+            "n_jobs": -1
+          }
+        },
+        "logistic_regression": {
+          "class": "LogisticRegression",
+          "params": {
+            "alpha": 1.0,
+            "l1_ratio": 0.0,
+            "class_weight": null,
+            "max_iter": 2000
+          }
+        },
+        "svm_rbf": {
+          "class": "SVC",
+          "params": {
+            "kernel": "rbf",
+            "probability": true,
+            "class_weight": null,
+            "C": 1.0,
+            "gamma": "scale"
+          }
+        }
+      }
+    }
+  ],
+  "base_preprocessing": {
+    "high_missingness_threshold": 0.5,
+    "high_missingness_comparison": ">",
+    "scaling": "standard",
+    "feature_selection": {
+      "method": "none",
+      "k": 50
+    }
+  },
+  "saved_stratified_indices": "results/metrics/split_indices.json",
+  "modeling_splits": [
+    "train",
+    "validation"
+  ],
+  "test_rows_used_for_modeling": false
+}

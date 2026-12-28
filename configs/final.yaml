@@ -1,0 +1,47 @@
+experiment: final_locked_test
+
+paths:
+  features: data/raw/secom.data
+  labels: data/raw/secom_labels.data
+  split_indices: results/metrics/split_indices.json
+  metrics: results/metrics/
+  figures: results/figures/
+  logs: results/logs/
+
+seed: 42
+cv_folds: 5
+
+pipeline:
+  high_missingness_threshold: 0.50
+  high_missingness_comparison: ">"
+  imputation: median
+  constant_feature_removal: true
+  scaling: standard
+  feature_selection:
+    method: l1
+    k: 50
+    l1_ratio: 1.0
+    solver: saga
+    alpha: 1.0
+    max_iter: 10000
+  smote:
+    enabled: false
+  model:
+    class: RandomForestClassifier
+    n_estimators: 400
+    max_features: sqrt
+    class_weight: balanced
+    n_jobs: -1
+
+operating_thresholds:
+  frozen_recall: 0.1250
+  reference_best_f1_mcc: 0.2725
+  reference_default: 0.5000
+
+frozen_recall_rule:
+  target_fail_recall: 0.80
+  threshold_source: validation_only
+
+raw_data_sha256:
+  secom.data: "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c"
+  secom_labels.data: "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03"

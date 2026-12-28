@@ -1,0 +1,58 @@
+{
+  "experiment": "E5 - SHAP Stability",
+  "run_id": "4a279365-d202-4d42-825f-1f564ca5b638",
+  "created_at": "2026-12-28T15:11:07.115928+00:00",
+  "git_commit": "69d28301fcb820893dea5d5145ed1456c34a8c0c",
+  "model": "random_forest",
+  "model_params": {
+    "n_estimators": 400,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "n_jobs": -1
+  },
+  "preprocessing": {
+    "high_missingness_threshold": 0.5,
+    "high_missingness_comparison": ">",
+    "imputation": "median",
+    "scaling": "standard",
+    "feature_selection": {
+      "method": "l1",
+      "k": 50
+    },
+    "smote": {
+      "enabled": false,
+      "sampling_strategy": "auto",
+      "k_neighbors": 5
+    }
+  },
+  "l1_selector_params": {
+    "alpha": 1.0,
+    "l1_ratio": 1.0,
+    "solver": "saga",
+    "max_iter": 10000
+  },
+  "seeds": [
+    0,
+    1,
+    42
+  ],
+  "cv_splits_per_seed": 5,
+  "explained_folds_per_seed": 3,
+  "fold_selection": "first three held-out folds per configured five-fold split",
+  "threshold_for_metrics_only": 0.125,
+  "threshold_source": "saved validation-only E4 selection",
+  "top_k": 10,
+  "near_threshold_margin": 0.05,
+  "disagreement_std_threshold": 0.1,
+  "shap_version": "0.54.1",
+  "saved_stratified_indices": "results/metrics/split_indices.json",
+  "explained_splits": [
+    "train_holdout",
+    "validation"
+  ],
+  "test_rows_used": false,
+  "raw_data_sha256": {
+    "secom.data": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c",
+    "secom_labels.data": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03"
+  }
+}

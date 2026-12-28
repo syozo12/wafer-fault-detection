@@ -98,11 +98,12 @@ def make_feature_selector(
     if method == "l1":
         return SelectFromModel(
             LogisticRegression(
-                penalty="l1",
-                solver="liblinear",
+                alpha=1.0,
+                l1_ratio=1.0,
+                solver="saga",
                 class_weight="balanced",
                 random_state=seed,
-                max_iter=2000,
+                max_iter=10000,
             ),
             max_features=k,
             threshold=-np.inf,

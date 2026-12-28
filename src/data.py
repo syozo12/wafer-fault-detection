@@ -34,8 +34,8 @@ def load_config(path: str | Path = "configs/config.yaml") -> dict[str, Any]:
 def load_secom(
     features_path: str | Path = "data/raw/secom.data",
     labels_path: str | Path = "data/raw/secom_labels.data",
-) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
-    """Load features, binary fail labels, and timestamps kept outside model inputs."""
+) -> tuple[pd.DataFrame, pd.Series]:
+    """Load sensor features and binary labels; timestamps are loaded separately."""
     features_file = resolve_path(features_path)
     labels_file = resolve_path(labels_path)
     features = pd.read_csv(
@@ -58,14 +58,30 @@ def load_secom(
         raise ValueError(f"Expected labels -1 and 1; found {sorted(unique_labels)}")
     y = raw_labels.map({-1: 0, 1: 1}).astype("int8").rename("fail")
 
+    features.columns = [f"sensor_{index}" for index in range(features.shape[1])]
+    return features, y
+
+
+def load_timestamps(
+    labels_path: str | Path = "data/raw/secom_labels.data",
+    expected_rows: int | None = None,
+) -> pd.Series:
+    """Parse day-first timestamps for chronological robustness work only."""
+    labels_file = resolve_path(labels_path)
+    labels = pd.read_csv(labels_file, sep=r"\s+", header=None, dtype=str)
+    if expected_rows is not None and len(labels) != expected_rows:
+        raise ValueError(
+            f"Timestamp/feature row counts differ: {len(labels)} != {expected_rows}"
+        )
+    if labels.shape[1] < 2:
+        raise ValueError("Labels file must contain a label and day-first timestamp.")
     timestamp_text = labels.iloc[:, 1:].astype(str).agg(" ".join, axis=1).str.strip()
     timestamps = pd.to_datetime(
         timestamp_text,
         dayfirst=True,
         errors="raise",
     ).rename("timestamp")
-    features.columns = [f"sensor_{index}" for index in range(features.shape[1])]
-    return features, y, timestamps
+    return timestamps
 
 
 def create_stratified_split_indices(
@@ -176,7 +192,7 @@ def prepare_data(config_path: str | Path = "configs/config.yaml") -> None:
     paths = config["paths"]
     seeds = config["seeds"]
     split = config["split"]
-    features, labels, _timestamps = load_secom(paths["features"], paths["labels"])
+    features, labels = load_secom(paths["features"], paths["labels"])
     split_path = resolve_path(paths["split_indices"])
     if split_path.exists():
         split_indices = load_split_indices(paths["split_indices"], n_rows=len(labels))
@@ -189,8 +205,34 @@ def prepare_data(config_path: str | Path = "configs/config.yaml") -> None:
             test_fraction=split["test"],
         )
         save_split_indices(split_indices, paths["split_indices"])
+
+    timestamps = load_timestamps(paths["labels"], expected_rows=len(features))
+    chronological_path = paths.get(
+        "chronological_split_indices",
+        "results/metrics/chronological_split_indices.json",
+    )
+    chronological_indices = make_chronological_split_indices(
+        timestamps,
+        train_fraction=split["train"],
+        validation_fraction=split["validation"],
+        test_fraction=split["test"],
+    )
+    chronological_file = resolve_path(chronological_path)
+    if chronological_file.exists():
+        saved_chronological = load_split_indices(
+            chronological_path,
+            n_rows=len(labels),
+        )
+        if saved_chronological != chronological_indices:
+            raise ValueError(
+                "Saved chronological indices do not match the current timestamp order."
+            )
+    else:
+        save_split_indices(chronological_indices, chronological_path)
+
     print_class_counts(labels, split_indices)
     print(f"Loaded {len(features)} rows and {features.shape[1]} sensor features.")
+    print(f"Saved separate chronological robustness indices to {chronological_path}.")
 
 
 if __name__ == "__main__":

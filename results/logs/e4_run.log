@@ -1,0 +1,22 @@
+Saved stratified train: pass=1023, fail=73; validation: pass=220, fail=15
+Verified saved E3 CV winner: l1 top 50; mean train-CV PR-AUC=0.1972.
+PRE-RUN AUDIT PASS: saved stratified indices and latest E3 CV winner verified; only train/validation rows will be modeled; seed-42 five-fold CV; threshold selection will use validation only; test rows are excluded.
+Saved E4 run configuration: /workspaces/wafer-fault-detection/results/metrics/e4_config_seed42_20261228T144748Z_81ca05af.json
+Completed E4 train OOF fold 1/5 (fit=20.07s, inference=0.095s).
+Completed E4 train OOF fold 2/5 (fit=18.42s, inference=0.105s).
+Completed E4 train OOF fold 3/5 (fit=24.22s, inference=0.103s).
+Completed E4 train OOF fold 4/5 (fit=16.65s, inference=0.104s).
+Completed E4 train OOF fold 5/5 (fit=22.36s, inference=0.109s).
+Appended 190 E4 rows: 182 validation threshold-sweep points plus 4 OOF/validation operating-point pairs.
+Saved E4 figure: /workspaces/wafer-fault-detection/results/figures/e4_threshold_tradeoff.png
+Saved E4 figure: /workspaces/wafer-fault-detection/results/figures/e4_validation_confusion_matrices.png
+Saved E4 threshold selection: /workspaces/wafer-fault-detection/results/metrics/e4_threshold_selection_seed42_20261228T145118Z_ec2a5193.json
+
+E4 operating points (thresholds selected on validation; OOF is confirmation):
+      Operating point  Threshold (validation)  OOF PR-AUC  OOF recall  OOF precision  OOF F1  OOF MCC  OOF FNR  Validation PR-AUC Validation PR-AUC 95% CI  Validation recall  Validation precision  Validation F1  Validation MCC  Validation FNR Validation TP/FP/TN/FN
+         default_0.50                  0.5000      0.1637      0.0274         0.5000  0.0519   0.1052   0.9726             0.3062         [0.1229, 0.5572]             0.0000                0.0000         0.0000          0.0000          1.0000             0/0/220/15
+   best_validation_f1                  0.2725      0.1637      0.1781         0.1884  0.1831   0.1266   0.8219             0.3062         [0.1229, 0.5572]             0.4000                0.4615         0.4286          0.3937          0.6000              6/7/213/9
+  best_validation_mcc                  0.2725      0.1637      0.1781         0.1884  0.1831   0.1266   0.8219             0.3062         [0.1229, 0.5572]             0.4000                0.4615         0.4286          0.3937          0.6000              6/7/213/9
+high_recall_precision                  0.1250      0.1637      0.7397         0.1139  0.1974   0.1657   0.2603             0.3062         [0.1229, 0.5572]             0.8000                0.1132         0.1983          0.1831          0.2000            12/94/126/3
+
+Recommended threshold to freeze under the project rule: 0.1250 (validation recall=0.8000, precision=0.1132).

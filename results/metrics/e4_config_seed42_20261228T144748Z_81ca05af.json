@@ -1,0 +1,48 @@
+{
+  "experiment": "E4 - Threshold Optimization",
+  "run_id": "fcc43f05-7f9f-46d1-9bf1-a9e372ea83e1",
+  "created_at": "2026-12-28T14:47:48.084276+00:00",
+  "git_commit": "69d28301fcb820893dea5d5145ed1456c34a8c0c",
+  "seed": 42,
+  "cv_folds": 5,
+  "model": "random_forest",
+  "imputation": "median",
+  "imbalance_strategy": "class_weight",
+  "feature_selection": {
+    "method": "l1",
+    "k": 50
+  },
+  "l1_selector_params": {
+    "alpha": 1.0,
+    "l1_ratio": 1.0,
+    "solver": "saga",
+    "max_iter": 10000
+  },
+  "model_params": {
+    "n_estimators": 400,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "n_jobs": -1
+  },
+  "high_missingness_threshold": 0.5,
+  "threshold_candidates": "validation unique scores plus 0.05 to 0.95 by 0.01 and 0.50",
+  "threshold_selection_source": "validation only",
+  "target_fail_recall": 0.8,
+  "operating_points": [
+    "default_0.50",
+    "best_validation_f1",
+    "best_validation_mcc",
+    "high_recall_precision"
+  ],
+  "e3_cv_winner_mean_pr_auc": 0.1971857726814561,
+  "saved_stratified_indices": "results/metrics/split_indices.json",
+  "modeling_splits": [
+    "train",
+    "validation"
+  ],
+  "test_rows_used_for_modeling_or_threshold_choice": false,
+  "raw_data_sha256": {
+    "secom.data": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c",
+    "secom_labels.data": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03"
+  }
+}

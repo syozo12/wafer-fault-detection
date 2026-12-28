@@ -1,0 +1,60 @@
+{
+  "experiment": "E3 - Feature Selection",
+  "created_at": "2026-12-28T14:27:06.514400+00:00",
+  "git_commit": "69d28301fcb820893dea5d5145ed1456c34a8c0c",
+  "seed": 42,
+  "cv_folds": 5,
+  "fixed_threshold": 0.5,
+  "model": "random_forest",
+  "model_params": {
+    "n_estimators": 400,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "n_jobs": -1
+  },
+  "imputation": "median",
+  "imbalance_strategy": "class_weight",
+  "high_missingness_threshold": 0.5,
+  "selections": [
+    {
+      "method": "none",
+      "k": null
+    },
+    {
+      "method": "mutual_information",
+      "k": 50
+    },
+    {
+      "method": "mutual_information",
+      "k": 100
+    },
+    {
+      "method": "l1",
+      "k": 50
+    },
+    {
+      "method": "l1",
+      "k": 100
+    },
+    {
+      "method": "rf_importance",
+      "k": 50
+    },
+    {
+      "method": "rf_importance",
+      "k": 100
+    }
+  ],
+  "e2_cv_winner_mean_pr_auc": 0.1903566288084336,
+  "saved_stratified_indices": "results/metrics/split_indices.json",
+  "modeling_splits": [
+    "train",
+    "validation"
+  ],
+  "test_rows_used_for_modeling": false,
+  "model_size_definition": "Serialized fitted Random Forest estimator bytes; excludes preprocessing and selector objects.",
+  "raw_data_sha256": {
+    "secom.data": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c",
+    "secom_labels.data": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03"
+  }
+}

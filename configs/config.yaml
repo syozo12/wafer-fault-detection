@@ -5,6 +5,7 @@ paths:
   figures: results/figures/
   logs: results/logs/
   split_indices: results/metrics/split_indices.json
+  chronological_split_indices: results/metrics/chronological_split_indices.json
 
 seeds:
   default_seed: 42
@@ -45,9 +46,8 @@ models:
   logistic_regression:
     class: LogisticRegression
     params:
-      solver: liblinear
-      penalty: l2
-      C: 1.0
+      alpha: 1.0
+      l1_ratio: 0.0
       class_weight: null
       max_iter: 2000
   random_forest:

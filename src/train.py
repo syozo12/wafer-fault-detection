@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import pickle
 import random
 import subprocess
 import time
@@ -33,8 +34,9 @@ from src.features import build_pipeline_from_config
 
 
 CSV_COLUMNS = [
-    "run_id", "date", "git_commit", "experiment", "model", "seed", "fold",
-    "split", "preprocessing", "params", "threshold", "pr_auc", "recall",
+    "run_id", "date", "git_commit", "experiment", "model", "imputation",
+    "imbalance_strategy", "seed", "fold", "split", "threshold_variant",
+    "preprocessing", "params", "threshold", "pr_auc", "fail_recall", "recall",
     "precision", "f1", "mcc", "fnr", "tp", "fp", "tn", "fn", "fit_time",
     "inference_time",
 ]
@@ -157,15 +159,21 @@ def append_run(
     precision_recall: dict[str, Any],
     *,
     metrics_dir: str | Path = "results/metrics",
+    output_prefix: str = "runs",
 ) -> None:
     """Append one scalar record to CSV and full record/curve data to JSONL."""
     output_dir = resolve_path(metrics_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = output_dir / "runs.csv"
-    jsonl_path = output_dir / "runs.jsonl"
+    csv_path = output_dir / f"{output_prefix}.csv"
+    jsonl_path = output_dir / f"{output_prefix}.jsonl"
     write_header = not csv_path.exists() or csv_path.stat().st_size == 0
+    if write_header:
+        fieldnames = [*CSV_COLUMNS, *(key for key in record if key not in CSV_COLUMNS)]
+    else:
+        with csv_path.open("r", newline="", encoding="utf-8") as existing:
+            fieldnames = next(csv.reader(existing))
     with csv_path.open("a", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=CSV_COLUMNS, extrasaction="ignore")
+        writer = csv.DictWriter(stream, fieldnames=fieldnames, extrasaction="ignore")
         if write_header:
             writer.writeheader()
         writer.writerow(record)
@@ -188,6 +196,10 @@ def run_experiment(
     params: dict[str, Any],
     threshold: float | None = None,
     config_path: str | Path = "configs/config.yaml",
+    output_prefix: str = "runs",
+    validation_target_recall: float | None = None,
+    run_metadata: dict[str, Any] | None = None,
+    fit_metadata_factory: Callable[[Any], dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Run stratified CV on training rows, then one fitted-train validation pass."""
     config = load_config(config_path)
@@ -201,6 +213,62 @@ def run_experiment(
     commit = _git_commit()
     timestamp = datetime.now(timezone.utc).isoformat()
     records: list[dict[str, Any]] = []
+
+    def log_scores(
+        score_y: Any,
+        scores: np.ndarray,
+        *,
+        fit_time: float,
+        inference_time: float,
+        fold: int | str,
+        split_name: str,
+        threshold_value: float,
+        threshold_variant: str,
+        fit_metadata: dict[str, Any] | None = None,
+    ) -> None:
+        metrics = calculate_metrics(score_y, scores, threshold_value)
+        precision, recall, _ = precision_recall_curve(np.asarray(score_y), scores)
+        record: dict[str, Any] = {
+            "run_id": run_id,
+            "date": timestamp,
+            "git_commit": commit,
+            "experiment": experiment,
+            "model": model_name,
+            **(run_metadata or {}),
+            **(fit_metadata or {}),
+            "seed": seed,
+            "fold": fold,
+            "split": split_name,
+            "threshold_variant": threshold_variant,
+            "preprocessing": json.dumps(preprocessing, sort_keys=True),
+            "params": json.dumps(params, sort_keys=True),
+            "threshold": threshold_value,
+            **metrics,
+            "fail_recall": metrics["recall"],
+            "fit_time": fit_time,
+            "inference_time": inference_time,
+        }
+        curve_data: dict[str, Any] = {
+            "precision_curve": precision.tolist(),
+            "recall_curve": recall.tolist(),
+            "fail_rate": float(np.mean(np.asarray(score_y, dtype=int) == 1)),
+        }
+        if split_name == "validation":
+            from src.evaluate import bootstrap_confidence_intervals
+
+            curve_data["bootstrap_95"] = bootstrap_confidence_intervals(
+                score_y,
+                scores,
+                threshold=threshold_value,
+                seed=seed,
+            )
+        append_run(
+            record,
+            curve_data,
+            metrics_dir=config["paths"]["metrics"],
+            output_prefix=output_prefix,
+        )
+        records.append(record)
 
     def fit_and_log(
         fit_X: Any,
@@ -219,34 +287,47 @@ def run_experiment(
         started = time.perf_counter()
         scores = _positive_scores(model, score_X)
         inference_time = (time.perf_counter() - started) / len(score_y)
-        metrics = calculate_metrics(score_y, scores, threshold)
-        precision, recall, _ = precision_recall_curve(np.asarray(score_y), scores)
-        record: dict[str, Any] = {
-            "run_id": run_id,
-            "date": timestamp,
-            "git_commit": commit,
-            "experiment": experiment,
-            "model": model_name,
-            "seed": seed,
-            "fold": fold,
-            "split": split_name,
-            "preprocessing": json.dumps(preprocessing, sort_keys=True),
-            "params": json.dumps(params, sort_keys=True),
-            "threshold": threshold,
-            **metrics,
-            "fit_time": fit_time,
-            "inference_time": inference_time,
-        }
-        append_run(
-            record,
-            {
-                "precision_curve": precision.tolist(),
-                "recall_curve": recall.tolist(),
-                "fail_rate": float(np.mean(np.asarray(score_y, dtype=int) == 1)),
-            },
-            metrics_dir=config["paths"]["metrics"],
+        fit_metadata = (
+            fit_metadata_factory(model)
+            if fit_metadata_factory is not None
+            else None
         )
-        records.append(record)
+        log_scores(
+            score_y,
+            scores,
+            fit_time=fit_time,
+            inference_time=inference_time,
+            fold=fold,
+            split_name=split_name,
+            threshold_value=threshold,
+            threshold_variant="fixed",
+            fit_metadata=fit_metadata,
+        )
+        if split_name == "validation" and validation_target_recall is not None:
+            from src.evaluate import tune_threshold
+
+            tuned = tune_threshold(
+                score_y,
+                scores,
+                target_recall=validation_target_recall,
+            )
+            if not tuned["target_reachable"]:
+                print(
+                    f"WARNING: validation recall target {validation_target_recall:.2f} "
+                    f"unreachable for {experiment}/{model_name}; tuned row skipped."
+                )
+            else:
+                log_scores(
+                    score_y,
+                    scores,
+                    fit_time=fit_time,
+                    inference_time=inference_time,
+                    fold=fold,
+                    split_name=split_name,
+                    threshold_value=float(tuned["threshold"]),
+                    threshold_variant="tuned",
+                    fit_metadata=fit_metadata,
+                )
 
     y_array = np.asarray(y_train)
     for fold_number, (train_rows, heldout_rows) in enumerate(
